@@ -1,0 +1,49 @@
+CC = gcc
+CFLAGS = -Wall -Wextra -O2
+
+BIN_DIR = bin
+
+# Lista de ejecutables de bajo nivel que van dentro de bin/
+LOW_LEVEL_BINS = $(BIN_DIR)/bwt $(BIN_DIR)/unbwt $(BIN_DIR)/rle $(BIN_DIR)/unrle $(BIN_DIR)/shell
+
+# Lista de orquestadores de alto nivel en la raíz
+ORCHESTRATORS = comprimir descomprimir
+
+# Regla por defecto: Compila absolutamente todo
+all: $(BIN_DIR) $(LOW_LEVEL_BINS) $(ORCHESTRATORS)
+	@echo " ¡Todos los programas han sido compilados con éxito!"
+
+# Crear la carpeta bin si no existe
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+# --- Compilación de herramientas de bajo nivel en bin/ ---
+
+$(BIN_DIR)/bwt: bwt.c
+	$(CC) $(CFLAGS) bwt.c -o $(BIN_DIR)/bwt
+
+$(BIN_DIR)/unbwt: unbwt.c
+	$(CC) $(CFLAGS) unbwt.c -o $(BIN_DIR)/unbwt
+
+$(BIN_DIR)/rle: rle.c
+	$(CC) $(CFLAGS) rle.c -o $(BIN_DIR)/rle
+
+$(BIN_DIR)/unrle: unrle.c
+	$(CC) $(CFLAGS) unrle.c -o $(BIN_DIR)/unrle
+
+$(BIN_DIR)/shell: shell.c
+	$(CC) $(CFLAGS) shell.c -o $(BIN_DIR)/shell
+
+# --- Compilación de los orquestadores en la raíz ---
+comprimir: comprimir.c
+	$(CC) $(CFLAGS) comprimir.c -o $(BIN_DIR)/comprimir
+
+descomprimir: descomprimir.c
+	$(CC) $(CFLAGS) descomprimir.c -o $(BIN_DIR)/descomprimir
+
+# Limpieza del proyecto (borra ejecutables y archivos temporales)
+clean:
+	rm -rf $(BIN_DIR) $(ORCHESTRATORS) *.bwt *.rle
+	@echo "Proyecto limpio de binarios y archivos temporales."
+
+.PHONY: all clean
